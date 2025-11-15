@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snoozahh - Your Personal Sleep Coach</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 4rem;
+        }
+
+        .logo-text {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #7e22ce;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .radio-btn {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .radio-btn input {
+            display: none;
+        }
+
+        .radio-btn label {
+            display: block;
+            padding: 10px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .radio-btn input:checked + label {
+            background: #7e22ce;
+            color: white;
+            border-color: #7e22ce;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #7e22ce;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #6b21a8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tip {
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid;
+        }
+
+        .tip.excellent {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .tip.warning {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .tip.alert {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .tip h3 {
+            margin-bottom: 10px;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #7e22ce;
+            margin: 20px 0;
+        }
+
+        .history-section {
+            margin-top: 20px;
+        }
+
+        .history-entry {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #7e22ce;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .history-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #7e22ce;
+            border: 2px solid #7e22ce;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo">😴</div>
+            <h1 class="logo-text">Snoozahh</h1>
+            <p>Your Personal Sleep Coach</p>
+        </div>
+
+        <div class="card" id="questions">
+            <h2>Let's Analyze Your Sleep</h2>
+            <br>
+
+            <div class="question">
+                <label>1. How many hours did you sleep?</label>
+                <input type="number" id="hours" step="0.5" min="0" max="24" placeholder="e.g., 7.5">
+            </div>
+
+            <div class="question">
+                <label>2. Sleep quality (1-10): <span id="qualDisplay">5</span></label>
+                <input type="range" id="quality" min="1" max="10" value="5">
+            </div>
+
+            <div class="question">
+                <label>3. How long to fall asleep?</label>
+                <div class="radio-group">
+                    <div class="radio-btn">
+                        <input type="radio" name="fallAsleep" id="f1" value="fast" checked>
+                        <label for="f1">0-10 min</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="fallAsleep" id="f2" value="normal">
+                        <label for="f2">10-30 min</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="fallAsleep" id="f3" value="slow">
+                        <label for="f3">30-60 min</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="fallAsleep" id="f4" value="veryslow">
+                        <label for="f4">60+ min</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <label>4. Night wakings?</label>
+                <div class="radio-group">
+                    <div class="radio-btn">
+                        <input type="radio" name="wakes" id="w1" value="0" checked>
+                        <label for="w1">0</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="wakes" id="w2" value="1-2">
+                        <label for="w2">1-2</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="wakes" id="w3" value="3-4">
+                        <label for="w3">3-4</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="wakes" id="w4" value="5+">
+                        <label for="w4">5+</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <label>5. Energy level (1-10): <span id="energyDisplay">5</span></label>
+                <input type="range" id="energy" min="1" max="10" value="5">
+            </div>
+
+            <div class="question">
+                <label>6. Caffeine after 2 PM?</label>
+                <div class="radio-group">
+                    <div class="radio-btn">
+                        <input type="radio" name="caffeine" id="c1" value="yes">
+                        <label for="c1">Yes</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="caffeine" id="c2" value="no" checked>
+                        <label for="c2">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <label>7. Screens before bed?</label>
+                <div class="radio-group">
+                    <div class="radio-btn">
+                        <input type="radio" name="screens" id="s1" value="yes">
+                        <label for="s1">Yes</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="screens" id="s2" value="no" checked>
+                        <label for="s2">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <label>8. Exercise yesterday?</label>
+                <div class="radio-group">
+                    <div class="radio-btn">
+                        <input type="radio" name="exercise" id="e1" value="yes">
+                        <label for="e1">Yes</label>
+                    </div>
+                    <div class="radio-btn">
+                        <input type="radio" name="exercise" id="e2" value="no" checked>
+                        <label for="e2">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <label>9. Stress level (1-10): <span id="stressDisplay">5</span></label>
+                <input type="range" id="stress" min="1" max="10" value="5">
+            </div>
+
+            <button class="btn" id="analyzeBtn">🔍 Analyze My Sleep</button>
+        </div>
+
+        <div class="card hidden" id="results">
+            <h2>Your Sleep Analysis</h2>
+            <div class="score" id="scoreDisplay"></div>
+            <div id="tipsDisplay"></div>
+            <button class="btn" id="resetBtn">Start New Analysis</button>
+        </div>
+
+        <div class="card" id="history" style="display: none;">
+            <h2>Sleep History</h2>
+            <div id="historyDisplay"></div>
+            <button class="btn btn-secondary" onclick="clearHistory()">Clear All History</button>
+        </div>
+    </div>
+
+    <script>
+        const qualitySlider = document.getElementById('quality');
+        const qualDisplay = document.getElementById('qualDisplay');
+        const energySlider = document.getElementById('energy');
+        const energyDisplay = document.getElementById('energyDisplay');
+        const stressSlider = document.getElementById('stress');
+        const stressDisplay = document.getElementById('stressDisplay');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Load history on page load
+        window.addEventListener('load', loadHistory);
+
+        qualitySlider.oninput = function() {
+            qualDisplay.textContent = this.value;
+        };
+
+        energySlider.oninput = function() {
+            energyDisplay.textContent = this.value;
+        };
+
+        stressSlider.oninput = function() {
+            stressDisplay.textContent = this.value;
+        };
+
+        async function loadHistory() {
+            try {
+                const keys = await window.storage.list('snoozahh:');
+                if (keys && keys.keys && keys.keys.length > 0) {
+                    document.getElementById('history').style.display = 'block';
+                    displayHistory();
+                }
+            } catch (error) {
+                console.log('No history yet');
+            }
+        }
+
+        async function displayHistory() {
+            try {
+                const keys = await window.storage.list('snoozahh:');
+                if (!keys || !keys.keys || keys.keys.length === 0) {
+                    document.getElementById('history').style.display = 'none';
+                    return;
+                }
+
+                const entries = await Promise.all(
+                    keys.keys.map(async (key) => {
+                        try {
+                            const result = await window.storage.get(key);
+                            return result ? JSON.parse(result.value) : null;
+                        } catch {
+                            return null;
+                        }
+                    })
+                );
+
+                const validEntries = entries.filter(e => e !== null).sort((a, b) => 
+                    new Date(b.timestamp) - new Date(a.timestamp)
+                );
+
+                const historyHTML = validEntries.map(entry => {
+                    const date = new Date(entry.timestamp);
+                    return `
+                        <div class="history-entry">
+                            <div class="history-header">
+                                <span>${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
+                                <span>Score: ${entry.score}/100</span>
+                            </div>
+                            <div class="history-details">
+                                <div>Sleep: ${entry.hours}h</div>
+                                <div>Quality: ${entry.quality}/10</div>
+                                <div>Energy: ${entry.energy}/10</div>
+                                <div>Stress: ${entry.stress}/10</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('historyDisplay').innerHTML = historyHTML;
+                document.getElementById('history').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        async function clearHistory() {
+            if (confirm('Are you sure you want to clear all your sleep history?')) {
+                try {
+                    const keys = await window.storage.list('snoozahh:');
+                    if (keys && keys.keys) {
+                        await Promise.all(keys.keys.map(key => window.storage.delete(key)));
+                    }
+                    document.getElementById('history').style.display = 'none';
+                    alert('History cleared!');
+                } catch (error) {
+                    console.error('Error clearing history:', error);
+                }
+            }
+        }
+
+        analyzeBtn.onclick = async function() {
+            const hours = parseFloat(document.getElementById('hours').value);
+            
+            if (!hours || hours <= 0) {
+                alert('Please enter your sleep hours!');
+                return;
+            }
+
+            const quality = parseInt(qualitySlider.value);
+            const energy = parseInt(energySlider.value);
+            const stress = parseInt(stressSlider.value);
+            const fallAsleep = document.querySelector('input[name="fallAsleep"]:checked').value;
+            const wakes = document.querySelector('input[name="wakes"]:checked').value;
+            const caffeine = document.querySelector('input[name="caffeine"]:checked').value;
+            const screens = document.querySelector('input[name="screens"]:checked').value;
+            const exercise = document.querySelector('input[name="exercise"]:checked').value;
+
+            let score = 50;
+            let tips = [];
+
+            if (hours >= 7 && hours <= 9) {
+                score += 20;
+                tips.push({type: 'excellent', title: 'Perfect Sleep Duration!', text: 'You got ' + hours + ' hours - exactly in the 7-9 hour sweet spot!'});
+            } else if (hours < 6) {
+                score -= 20;
+                tips.push({type: 'alert', title: 'Not Enough Sleep', text: 'You only slept ' + hours + ' hours. Adults need 7-9 hours for optimal health.'});
+            } else if (hours > 10) {
+                score -= 10;
+                tips.push({type: 'warning', title: 'Too Much Sleep', text: 'Oversleeping can indicate health issues. Try to stick to 7-9 hours.'});
+            }
+
+            score += (quality - 5) * 3;
+            if (quality >= 8) {
+                tips.push({type: 'excellent', title: 'Excellent Quality!', text: 'Your sleep quality was great! Keep doing what you\'re doing.'});
+            } else if (quality <= 4) {
+                tips.push({type: 'alert', title: 'Poor Quality', text: 'Your sleep quality was low. Check the tips below to improve it.'});
+            }
+
+            if (fallAsleep === 'veryslow') {
+                score -= 15;
+                tips.push({type: 'alert', title: 'Falling Asleep Takes Too Long', text: 'Over 60 minutes to fall asleep suggests insomnia. Try a relaxing bedtime routine.'});
+            }
+
+            if (wakes === '5+') {
+                score -= 15;
+                tips.push({type: 'alert', title: 'Too Many Wakings', text: 'Waking 5+ times fragments your sleep. Avoid fluids before bed and keep your room cool.'});
+            } else if (wakes === '3-4') {
+                score -= 10;
+                tips.push({type: 'warning', title: 'Frequent Wakings', text: 'Try to limit evening fluids and ensure your room is comfortable.'});
+            }
+
+            if (energy <= 3) {
+                score -= 10;
+                tips.push({type: 'alert', title: 'Low Energy', text: 'You feel exhausted. This means your sleep isn\'t restorative enough.'});
+            } else if (energy >= 8) {
+                score += 10;
+                tips.push({type: 'excellent', title: 'Great Energy!', text: 'You feel energized - sign of quality sleep!'});
+            }
+
+            if (caffeine === 'yes') {
+                score -= 10;
+                tips.push({type: 'warning', title: 'Late Caffeine', text: 'Caffeine after 2 PM disrupts sleep. Cut it off by early afternoon.'});
+            }
+
+            if (screens === 'yes') {
+                score -= 10;
+                tips.push({type: 'warning', title: 'Screen Time', text: 'Blue light from screens suppresses melatonin. Stop using devices 1-2 hours before bed.'});
+            }
+
+            if (exercise === 'yes') {
+                score += 5;
+                tips.push({type: 'excellent', title: 'Exercise Helps!', text: 'Regular exercise improves sleep quality. Keep it up!'});
+            }
+
+            if (stress >= 7) {
+                score -= 10;
+                tips.push({type: 'alert', title: 'High Stress', text: 'Stress disrupts sleep. Try meditation, journaling, or breathing exercises before bed.'});
+            }
+
+            score = Math.max(0, Math.min(100, score));
+
+            // Save entry to storage
+            const entry = {
+                timestamp: new Date().toISOString(),
+                hours: hours,
+                quality: quality,
+                energy: energy,
+                stress: stress,
+                fallAsleep: fallAsleep,
+                wakes: wakes,
+                caffeine: caffeine,
+                screens: screens,
+                exercise: exercise,
+                score: score
+            };
+
+            try {
+                await window.storage.set('snoozahh:' + Date.now(), JSON.stringify(entry));
+                await displayHistory();
+            } catch (error) {
+                console.error('Error saving entry:', error);
+            }
+
+            document.getElementById('scoreDisplay').textContent = score + '/100';
+            
+            const tipsHTML = tips.map(tip => 
+                `<div class="tip ${tip.type}">
+                    <h3>${tip.title}</h3>
+                    <p>${tip.text}</p>
+                </div>`
+            ).join('');
+            
+            document.getElementById('tipsDisplay').innerHTML = tipsHTML;
+            document.getElementById('questions').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        };
+
+        resetBtn.onclick = function() {
+            document.getElementById('hours').value = '';
+            qualitySlider.value = 5;
+            energySlider.value = 5;
+            stressSlider.value = 5;
+            qualDisplay.textContent = '5';
+            energyDisplay.textContent = '5';
+            stressDisplay.textContent = '5';
+            document.getElementById('questions').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            window.scrollTo(0, 0);
+        };
+    </script>
+</body>
+</html>
